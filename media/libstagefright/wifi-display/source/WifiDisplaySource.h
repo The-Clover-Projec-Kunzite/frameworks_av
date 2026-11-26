@@ -21,7 +21,7 @@
 #include "VideoFormats.h"
 
 #include <media/stagefright/foundation/AHandler.h>
-#include <media/stagefright/ANetworkSession.h>
+#include <media/stagefright/AMediaNetSession.h>
 
 #include <netinet/in.h>
 
@@ -41,7 +41,7 @@ struct WifiDisplaySource : public AHandler {
 
     WifiDisplaySource(
             const String16 &opPackageName,
-            const sp<ANetworkSession> &netSession,
+            const sp<AMediaNetSession> &netSession,
             const sp<IRemoteDisplayClient> &client,
             const char *path = NULL);
 
@@ -121,7 +121,7 @@ private:
 
     State mState;
     VideoFormats mSupportedSourceVideoFormats;
-    sp<ANetworkSession> mNetSession;
+    sp<AMediaNetSession> mNetSession;
     sp<IRemoteDisplayClient> mClient;
     AString mMediaPath;
     struct in_addr mInterfaceAddr;

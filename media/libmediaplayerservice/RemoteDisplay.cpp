@@ -21,7 +21,7 @@
 #include <media/IRemoteDisplayClient.h>
 #include <media/stagefright/foundation/ADebug.h>
 #include <media/stagefright/foundation/AMessage.h>
-#include <media/stagefright/ANetworkSession.h>
+#include <media/stagefright/AMediaNetSession.h>
 
 namespace android {
 
@@ -30,7 +30,7 @@ RemoteDisplay::RemoteDisplay(
         const sp<IRemoteDisplayClient> &client,
         const char *iface)
     : mLooper(new ALooper),
-      mNetSession(new ANetworkSession) {
+      mNetSession(new AMediaNetSession) {
     mLooper->setName("wfd_looper");
 
     mSource = new WifiDisplaySource(opPackageName, mNetSession, client);

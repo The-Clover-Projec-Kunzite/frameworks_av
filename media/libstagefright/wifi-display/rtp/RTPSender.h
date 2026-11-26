@@ -25,7 +25,7 @@
 namespace android {
 
 struct ABuffer;
-struct ANetworkSession;
+struct AMediaNetSession;
 
 // An object of this class facilitates sending of media data over an RTP
 // channel. The channel is established over a UDP or TCP connection depending
@@ -40,7 +40,7 @@ struct RTPSender : public RTPBase, public AHandler {
         kWhatInformSender,
     };
     RTPSender(
-            const sp<ANetworkSession> &netSession,
+            const sp<AMediaNetSession> &netSession,
             const sp<AMessage> &notify);
 
     status_t initAsync(
@@ -70,7 +70,7 @@ private:
     const unsigned int kMaxHistorySize              = 1024;
     const unsigned int kSourceID                    = 0xdeadbeef;
 
-    sp<ANetworkSession> mNetSession;
+    sp<AMediaNetSession> mNetSession;
     sp<AMessage> mNotify;
     TransportMode mRTPMode;
     TransportMode mRTCPMode;

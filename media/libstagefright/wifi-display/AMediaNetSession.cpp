@@ -15,7 +15,7 @@
  */
 
 //#define LOG_NDEBUG 0
-#define LOG_TAG "NetworkSession"
+#define LOG_TAG "AMediaNetSession"
 #include <utils/Log.h>
 
 #include <arpa/inet.h>
@@ -27,7 +27,7 @@
 #include <sys/ioctl.h>
 #include <sys/socket.h>
 
-#include <media/stagefright/ANetworkSession.h>
+#include <media/stagefright/AMediaNetSession.h>
 #include <media/stagefright/ParsedMessage.h>
 #include <media/stagefright/foundation/ABuffer.h>
 #include <media/stagefright/foundation/ADebug.h>
@@ -40,21 +40,21 @@ namespace android {
 static const size_t kMaxUDPSize = 1500;
 static const int32_t kMaxUDPRetries = 200;
 
-struct ANetworkSession::NetworkThread : public Thread {
-    explicit NetworkThread(ANetworkSession *session);
+struct AMediaNetSession::NetworkThread : public Thread {
+    explicit NetworkThread(AMediaNetSession *session);
 
 protected:
     virtual ~NetworkThread();
 
 private:
-    ANetworkSession *mSession;
+    AMediaNetSession *mSession;
 
     virtual bool threadLoop();
 
     DISALLOW_EVIL_CONSTRUCTORS(NetworkThread);
 };
 
-struct ANetworkSession::Session : public RefBase {
+struct AMediaNetSession::Session : public RefBase {
     enum Mode {
         MODE_RTSP,
         MODE_DATAGRAM,
@@ -130,14 +130,14 @@ private:
 };
 ////////////////////////////////////////////////////////////////////////////////
 
-ANetworkSession::NetworkThread::NetworkThread(ANetworkSession *session)
+AMediaNetSession::NetworkThread::NetworkThread(AMediaNetSession *session)
     : mSession(session) {
 }
 
-ANetworkSession::NetworkThread::~NetworkThread() {
+AMediaNetSession::NetworkThread::~NetworkThread() {
 }
 
-bool ANetworkSession::NetworkThread::threadLoop() {
+bool AMediaNetSession::NetworkThread::threadLoop() {
     mSession->threadLoop();
 
     return true;
@@ -145,7 +145,7 @@ bool ANetworkSession::NetworkThread::threadLoop() {
 
 ////////////////////////////////////////////////////////////////////////////////
 
-ANetworkSession::Session::Session(
+AMediaNetSession::Session::Session(
         int32_t sessionID,
         State state,
         int s,
@@ -201,26 +201,26 @@ ANetworkSession::Session::Session(
     }
 }
 
-ANetworkSession::Session::~Session() {
+AMediaNetSession::Session::~Session() {
     ALOGV("Session %d gone", mSessionID);
 
     close(mSocket);
     mSocket = -1;
 }
 
-int32_t ANetworkSession::Session::sessionID() const {
+int32_t AMediaNetSession::Session::sessionID() const {
     return mSessionID;
 }
 
-int ANetworkSession::Session::socket() const {
+int AMediaNetSession::Session::socket() const {
     return mSocket;
 }
 
-void ANetworkSession::Session::setMode(Mode mode) {
+void AMediaNetSession::Session::setMode(Mode mode) {
     mMode = mode;
 }
 
-status_t ANetworkSession::Session::switchToWebSocketMode() {
+status_t AMediaNetSession::Session::switchToWebSocketMode() {
     if (mState != CONNECTED || mMode != MODE_RTSP) {
         return INVALID_OPERATION;
     }
@@ -230,30 +230,30 @@ status_t ANetworkSession::Session::switchToWebSocketMode() {
     return OK;
 }
 
-sp<AMessage> ANetworkSession::Session::getNotificationMessage() const {
+sp<AMessage> AMediaNetSession::Session::getNotificationMessage() const {
     return mNotify;
 }
 
-bool ANetworkSession::Session::isRTSPServer() const {
+bool AMediaNetSession::Session::isRTSPServer() const {
     return mState == LISTENING_RTSP;
 }
 
-bool ANetworkSession::Session::isTCPDatagramServer() const {
+bool AMediaNetSession::Session::isTCPDatagramServer() const {
     return mState == LISTENING_TCP_DGRAMS;
 }
 
-bool ANetworkSession::Session::wantsToRead() {
+bool AMediaNetSession::Session::wantsToRead() {
     return !mSawReceiveFailure && mState != CONNECTING;
 }
 
-bool ANetworkSession::Session::wantsToWrite() {
+bool AMediaNetSession::Session::wantsToWrite() {
     return !mSawSendFailure
         && (mState == CONNECTING
             || (mState == CONNECTED && !mOutFragments.empty())
             || (mState == DATAGRAM && !mOutFragments.empty()));
 }
 
-status_t ANetworkSession::Session::readMore() {
+status_t AMediaNetSession::Session::readMore() {
     if (mState == DATAGRAM) {
         CHECK_EQ(mMode, MODE_DATAGRAM);
 
@@ -509,7 +509,7 @@ status_t ANetworkSession::Session::readMore() {
     return err;
 }
 
-void ANetworkSession::Session::dumpFragmentStats(const Fragment & /* frag */) {
+void AMediaNetSession::Session::dumpFragmentStats(const Fragment & /* frag */) {
 #if 0
     int64_t nowUs = ALooper::GetNowUs();
     int64_t delayMs = (nowUs - frag.mTimeUs) / 1000ll;
@@ -536,7 +536,7 @@ void ANetworkSession::Session::dumpFragmentStats(const Fragment & /* frag */) {
 #endif
 }
 
-status_t ANetworkSession::Session::writeMore() {
+status_t AMediaNetSession::Session::writeMore() {
     if (mState == DATAGRAM) {
         CHECK(!mOutFragments.empty());
 
@@ -676,7 +676,7 @@ status_t ANetworkSession::Session::writeMore() {
     return err;
 }
 
-status_t ANetworkSession::Session::sendRequest(
+status_t AMediaNetSession::Session::sendRequest(
         const void *data, ssize_t size, bool timeValid, int64_t timeUs) {
     CHECK(mState == CONNECTED || mState == DATAGRAM);
 
@@ -765,7 +765,7 @@ status_t ANetworkSession::Session::sendRequest(
     return OK;
 }
 
-void ANetworkSession::Session::notifyError(
+void AMediaNetSession::Session::notifyError(
         bool send, status_t err, const char *detail) {
     sp<AMessage> msg = mNotify->dup();
     msg->setInt32("sessionID", mSessionID);
@@ -776,7 +776,7 @@ void ANetworkSession::Session::notifyError(
     msg->post();
 }
 
-void ANetworkSession::Session::notify(NotificationReason reason) {
+void AMediaNetSession::Session::notify(NotificationReason reason) {
     sp<AMessage> msg = mNotify->dup();
     msg->setInt32("sessionID", mSessionID);
     msg->setInt32("reason", reason);
@@ -785,16 +785,16 @@ void ANetworkSession::Session::notify(NotificationReason reason) {
 
 ////////////////////////////////////////////////////////////////////////////////
 
-ANetworkSession::ANetworkSession()
+AMediaNetSession::AMediaNetSession()
     : mNextSessionID(1) {
     mPipeFd[0] = mPipeFd[1] = -1;
 }
 
-ANetworkSession::~ANetworkSession() {
+AMediaNetSession::~AMediaNetSession() {
     stop();
 }
 
-status_t ANetworkSession::start() {
+status_t AMediaNetSession::start() {
     if (mThread != NULL) {
         return INVALID_OPERATION;
     }
@@ -807,7 +807,7 @@ status_t ANetworkSession::start() {
 
     mThread = new NetworkThread(this);
 
-    status_t err = mThread->run("ANetworkSession", ANDROID_PRIORITY_AUDIO);
+    status_t err = mThread->run("AMediaNetSession", ANDROID_PRIORITY_AUDIO);
 
     if (err != OK) {
         mThread.clear();
@@ -822,7 +822,7 @@ status_t ANetworkSession::start() {
     return OK;
 }
 
-status_t ANetworkSession::stop() {
+status_t AMediaNetSession::stop() {
     if (mThread == NULL) {
         return INVALID_OPERATION;
     }
@@ -840,7 +840,7 @@ status_t ANetworkSession::stop() {
     return OK;
 }
 
-status_t ANetworkSession::createRTSPClient(
+status_t AMediaNetSession::createRTSPClient(
         const char *host, unsigned port, const sp<AMessage> &notify,
         int32_t *sessionID) {
     return createClientOrServer(
@@ -853,7 +853,7 @@ status_t ANetworkSession::createRTSPClient(
             sessionID);
 }
 
-status_t ANetworkSession::createRTSPServer(
+status_t AMediaNetSession::createRTSPServer(
         const struct in_addr &addr, unsigned port,
         const sp<AMessage> &notify, int32_t *sessionID) {
     return createClientOrServer(
@@ -866,12 +866,12 @@ status_t ANetworkSession::createRTSPServer(
             sessionID);
 }
 
-status_t ANetworkSession::createUDPSession(
+status_t AMediaNetSession::createUDPSession(
         unsigned localPort, const sp<AMessage> &notify, int32_t *sessionID) {
     return createUDPSession(localPort, NULL, 0, notify, sessionID);
 }
 
-status_t ANetworkSession::createUDPSession(
+status_t AMediaNetSession::createUDPSession(
         unsigned localPort,
         const char *remoteHost,
         unsigned remotePort,
@@ -887,7 +887,7 @@ status_t ANetworkSession::createUDPSession(
             sessionID);
 }
 
-status_t ANetworkSession::createTCPDatagramSession(
+status_t AMediaNetSession::createTCPDatagramSession(
         const struct in_addr &addr, unsigned port,
         const sp<AMessage> &notify, int32_t *sessionID) {
     return createClientOrServer(
@@ -900,7 +900,7 @@ status_t ANetworkSession::createTCPDatagramSession(
             sessionID);
 }
 
-status_t ANetworkSession::createTCPDatagramSession(
+status_t AMediaNetSession::createTCPDatagramSession(
         unsigned localPort,
         const char *remoteHost,
         unsigned remotePort,
@@ -916,7 +916,7 @@ status_t ANetworkSession::createTCPDatagramSession(
             sessionID);
 }
 
-status_t ANetworkSession::destroySession(int32_t sessionID) {
+status_t AMediaNetSession::destroySession(int32_t sessionID) {
     Mutex::Autolock autoLock(mLock);
 
     ssize_t index = mSessions.indexOfKey(sessionID);
@@ -933,7 +933,7 @@ status_t ANetworkSession::destroySession(int32_t sessionID) {
 }
 
 // static
-status_t ANetworkSession::MakeSocketNonBlocking(int s) {
+status_t AMediaNetSession::MakeSocketNonBlocking(int s) {
     int flags = fcntl(s, F_GETFL, 0);
     if (flags < 0) {
         flags = 0;
@@ -947,7 +947,7 @@ status_t ANetworkSession::MakeSocketNonBlocking(int s) {
     return OK;
 }
 
-status_t ANetworkSession::createClientOrServer(
+status_t AMediaNetSession::createClientOrServer(
         Mode mode,
         const struct in_addr *localAddr,
         unsigned port,
@@ -1152,7 +1152,7 @@ bail:
     return err;
 }
 
-status_t ANetworkSession::connectUDPSession(
+status_t AMediaNetSession::connectUDPSession(
         int32_t sessionID, const char *remoteHost, unsigned remotePort) {
     Mutex::Autolock autoLock(mLock);
 
@@ -1190,7 +1190,7 @@ status_t ANetworkSession::connectUDPSession(
     return err;
 }
 
-status_t ANetworkSession::sendRequest(
+status_t AMediaNetSession::sendRequest(
         int32_t sessionID, const void *data, ssize_t size,
         bool timeValid, int64_t timeUs) {
     Mutex::Autolock autoLock(mLock);
@@ -1210,7 +1210,7 @@ status_t ANetworkSession::sendRequest(
     return err;
 }
 
-status_t ANetworkSession::switchToWebSocketMode(int32_t sessionID) {
+status_t AMediaNetSession::switchToWebSocketMode(int32_t sessionID) {
     Mutex::Autolock autoLock(mLock);
 
     ssize_t index = mSessions.indexOfKey(sessionID);
@@ -1223,7 +1223,7 @@ status_t ANetworkSession::switchToWebSocketMode(int32_t sessionID) {
     return session->switchToWebSocketMode();
 }
 
-void ANetworkSession::interrupt() {
+void AMediaNetSession::interrupt() {
     static const char dummy = 0;
 
     ssize_t n;
@@ -1236,7 +1236,7 @@ void ANetworkSession::interrupt() {
     }
 }
 
-void ANetworkSession::threadLoop() {
+void AMediaNetSession::threadLoop() {
     fd_set rs, ws;
     FD_ZERO(&rs);
     FD_ZERO(&ws);

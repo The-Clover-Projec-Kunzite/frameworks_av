@@ -39,7 +39,7 @@ struct NuMediaExtractor;
 struct WifiDisplaySource::PlaybackSession : public AHandler {
     PlaybackSession(
             const String16 &opPackageName,
-            const sp<ANetworkSession> &netSession,
+            const sp<AMediaNetSession> &netSession,
             const sp<AMessage> &notify,
             const struct in_addr &interfaceAddr,
             const sp<IHDCP> &hdcp,
@@ -101,7 +101,7 @@ private:
 
     String16 mOpPackageName;
 
-    sp<ANetworkSession> mNetSession;
+    sp<AMediaNetSession> mNetSession;
     sp<AMessage> mNotify;
     in_addr mInterfaceAddr;
     sp<IHDCP> mHDCP;

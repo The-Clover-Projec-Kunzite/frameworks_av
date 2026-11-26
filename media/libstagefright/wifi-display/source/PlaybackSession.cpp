@@ -346,7 +346,7 @@ bool WifiDisplaySource::PlaybackSession::Track::isSuspended() const {
 
 WifiDisplaySource::PlaybackSession::PlaybackSession(
         const String16 &opPackageName,
-        const sp<ANetworkSession> &netSession,
+        const sp<AMediaNetSession> &netSession,
         const sp<AMessage> &notify,
         const in_addr &interfaceAddr,
         const sp<IHDCP> &hdcp,

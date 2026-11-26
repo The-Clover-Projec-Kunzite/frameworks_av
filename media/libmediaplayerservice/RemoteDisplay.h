@@ -27,7 +27,7 @@
 namespace android {
 
 struct ALooper;
-struct ANetworkSession;
+struct AMediaNetSession;
 class IRemoteDisplayClient;
 struct WifiDisplaySource;
 
@@ -47,7 +47,7 @@ protected:
 private:
     sp<ALooper> mNetLooper;
     sp<ALooper> mLooper;
-    sp<ANetworkSession> mNetSession;
+    sp<AMediaNetSession> mNetSession;
     sp<WifiDisplaySource> mSource;
 
     DISALLOW_EVIL_CONSTRUCTORS(RemoteDisplay);

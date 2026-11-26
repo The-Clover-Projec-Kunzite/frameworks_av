@@ -28,7 +28,7 @@
 namespace android {
 
 struct ABuffer;
-struct ANetworkSession;
+struct AMediaNetSession;
 struct AMessage;
 struct IHDCP;
 struct TSPacketizer;
@@ -47,7 +47,7 @@ struct MediaSender : public AHandler {
     };
 
     MediaSender(
-            const sp<ANetworkSession> &netSession,
+            const sp<AMediaNetSession> &netSession,
             const sp<AMessage> &notify);
 
     status_t setHDCP(const sp<IHDCP> &hdcp);
@@ -94,7 +94,7 @@ private:
         bool mIsAudio;
     };
 
-    sp<ANetworkSession> mNetSession;
+    sp<AMediaNetSession> mNetSession;
     sp<AMessage> mNotify;
 
     sp<IHDCP> mHDCP;

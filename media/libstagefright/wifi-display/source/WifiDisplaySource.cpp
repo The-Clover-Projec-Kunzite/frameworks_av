@@ -52,7 +52,7 @@ const AString WifiDisplaySource::sUserAgent = MakeUserAgent();
 
 WifiDisplaySource::WifiDisplaySource(
         const String16 &opPackageName,
-        const sp<ANetworkSession> &netSession,
+        const sp<AMediaNetSession> &netSession,
         const sp<IRemoteDisplayClient> &client,
         const char *path)
     : mOpPackageName(opPackageName),
@@ -193,7 +193,7 @@ void WifiDisplaySource::onMessageReceived(const sp<AMessage> &msg) {
             CHECK(msg->findInt32("reason", &reason));
 
             switch (reason) {
-                case ANetworkSession::kWhatError:
+                case AMediaNetSession::kWhatError:
                 {
                     int32_t sessionID;
                     CHECK(msg->findInt32("sessionID", &sessionID));
@@ -221,7 +221,7 @@ void WifiDisplaySource::onMessageReceived(const sp<AMessage> &msg) {
                     break;
                 }
 
-                case ANetworkSession::kWhatClientConnected:
+                case AMediaNetSession::kWhatClientConnected:
                 {
                     int32_t sessionID;
                     CHECK(msg->findInt32("sessionID", &sessionID));
@@ -261,7 +261,7 @@ void WifiDisplaySource::onMessageReceived(const sp<AMessage> &msg) {
                     break;
                 }
 
-                case ANetworkSession::kWhatData:
+                case AMediaNetSession::kWhatData:
                 {
                     status_t err = onReceiveClientData(msg);
 
@@ -287,7 +287,7 @@ void WifiDisplaySource::onMessageReceived(const sp<AMessage> &msg) {
                     break;
                 }
 
-                case ANetworkSession::kWhatNetworkStall:
+                case AMediaNetSession::kWhatNetworkStall:
                 {
                     break;
                 }

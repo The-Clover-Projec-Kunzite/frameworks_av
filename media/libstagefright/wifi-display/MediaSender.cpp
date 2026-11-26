@@ -28,7 +28,7 @@
 #include <media/stagefright/foundation/ABuffer.h>
 #include <media/stagefright/foundation/ADebug.h>
 #include <media/stagefright/foundation/AMessage.h>
-#include <media/stagefright/ANetworkSession.h>
+#include <media/stagefright/AMediaNetSession.h>
 #include <media/stagefright/MediaBuffer.h>
 #include <media/stagefright/MediaBufferBase.h>
 #include <ui/GraphicBuffer.h>
@@ -36,7 +36,7 @@
 namespace android {
 
 MediaSender::MediaSender(
-        const sp<ANetworkSession> &netSession,
+        const sp<AMediaNetSession> &netSession,
         const sp<AMessage> &notify)
     : mNetSession(netSession),
       mNotify(notify),

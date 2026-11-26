@@ -26,14 +26,14 @@
 #include <media/stagefright/foundation/AMessage.h>
 #include <media/stagefright/foundation/ByteUtils.h>
 #include <media/stagefright/foundation/hexdump.h>
-#include <media/stagefright/ANetworkSession.h>
+#include <media/stagefright/AMediaNetSession.h>
 #include <media/stagefright/MediaErrors.h>
 #include <media/stagefright/Utils.h>
 
 namespace android {
 
 RTPSender::RTPSender(
-        const sp<ANetworkSession> &netSession,
+        const sp<AMediaNetSession> &netSession,
         const sp<AMessage> &notify)
     : mNetSession(netSession),
       mNotify(notify),
@@ -519,7 +519,7 @@ void RTPSender::onNetNotify(bool isRTP, const sp<AMessage> &msg) {
     CHECK(msg->findInt32("reason", &reason));
 
     switch (reason) {
-        case ANetworkSession::kWhatError:
+        case AMediaNetSession::kWhatError:
         {
             int32_t sessionID;
             CHECK(msg->findInt32("sessionID", &sessionID));
@@ -561,7 +561,7 @@ void RTPSender::onNetNotify(bool isRTP, const sp<AMessage> &msg) {
             break;
         }
 
-        case ANetworkSession::kWhatDatagram:
+        case AMediaNetSession::kWhatDatagram:
         {
             sp<ABuffer> data;
             CHECK(msg->findBuffer("data", &data));
@@ -574,7 +574,7 @@ void RTPSender::onNetNotify(bool isRTP, const sp<AMessage> &msg) {
             break;
         }
 
-        case ANetworkSession::kWhatConnected:
+        case AMediaNetSession::kWhatConnected:
         {
             int32_t sessionID;
             CHECK(msg->findInt32("sessionID", &sessionID));
@@ -596,7 +596,7 @@ void RTPSender::onNetNotify(bool isRTP, const sp<AMessage> &msg) {
             break;
         }
 
-        case ANetworkSession::kWhatNetworkStall:
+        case AMediaNetSession::kWhatNetworkStall:
         {
             size_t numBytesQueued;
             CHECK(msg->findSize("numBytesQueued", &numBytesQueued));

@@ -2,6 +2,7 @@ cc_library_shared {
     name: "libstagefright_wfd",
 
     srcs: [
+        "AMediaNetSession.cpp",
         "MediaSender.cpp",
         "Parameters.cpp",
         "rtp/RTPSender.cpp",

@@ -14,9 +14,9 @@
  * limitations under the License.
  */
 
-#ifndef A_NETWORK_SESSION_H_
+#ifndef A_MEDIA_NET_SESSION_H_
 
-#define A_NETWORK_SESSION_H_
+#define A_MEDIA_NET_SESSION_H_
 
 #include <media/stagefright/foundation/ABase.h>
 #include <utils/KeyedVector.h>
@@ -31,8 +31,8 @@ struct AMessage;
 
 // Helper class to manage a number of live sockets (datagram and stream-based)
 // on a single thread. Clients are notified about activity through AMessages.
-struct ANetworkSession : public RefBase {
-    ANetworkSession();
+struct AMediaNetSession : public RefBase {
+    AMediaNetSession();
 
     status_t start();
     status_t stop();
@@ -91,7 +91,7 @@ struct ANetworkSession : public RefBase {
     };
 
 protected:
-    virtual ~ANetworkSession();
+    virtual ~AMediaNetSession();
 
 private:
     struct NetworkThread;
@@ -127,9 +127,9 @@ private:
 
     static status_t MakeSocketNonBlocking(int s);
 
-    DISALLOW_EVIL_CONSTRUCTORS(ANetworkSession);
+    DISALLOW_EVIL_CONSTRUCTORS(AMediaNetSession);
 };
 
 }  // namespace android
 
-#endif  // A_NETWORK_SESSION_H_
+#endif  // A_MEDIA_NET_SESSION_H_
